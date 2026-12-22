@@ -2,6 +2,8 @@ import {
   decryptSecret,
   encryptSecret,
   getConfiguredStorageMode,
+  getGoogleClientId,
+  getGoogleClientSecret,
   getGoogleRedirectUri,
   GOOGLE_PHOTOS_SCOPES,
   isGoogleOAuthConfigured,
@@ -51,7 +53,7 @@ export function resolveActiveStorageProvider(): StorageProvider {
 }
 
 export function buildGoogleAuthUrl(state: string): string {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientId = getGoogleClientId();
   if (!clientId) {
     throw new Error("GOOGLE_CLIENT_ID is not configured");
   }
@@ -69,8 +71,8 @@ export function buildGoogleAuthUrl(state: string): string {
 }
 
 export async function exchangeGoogleCode(code: string): Promise<GoogleAccountRow> {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const clientId = getGoogleClientId();
+  const clientSecret = getGoogleClientSecret();
   if (!clientId || !clientSecret) {
     throw new Error("Google OAuth credentials are missing");
   }
@@ -185,12 +187,17 @@ export async function getValidGoogleAccessToken(): Promise<string> {
   }
 
   const refreshToken = decryptSecret(account.refresh_token_enc);
+  const clientId = getGoogleClientId();
+  const clientSecret = getGoogleClientSecret();
+  if (!clientId || !clientSecret) {
+    throw new Error("Google OAuth credentials are missing");
+  }
   const res = await fetch(OAUTH_TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      client_id: process.env.GOOGLE_CLIENT_ID!,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+      client_id: clientId,
+      client_secret: clientSecret,
       refresh_token: refreshToken,
       grant_type: "refresh_token",
     }),

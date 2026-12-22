@@ -47,7 +47,17 @@ Next.js App Router (API + UI, TypeScript)
 
 ---
 
-## Quick Start (Runs Immediately in Local Demo Mode)
+## Quick Start
+
+### Option A: Windows 1-Click Installer (No Terminal Needed)
+1. Click **Code → Download ZIP** on GitHub and unzip the folder anywhere on your Windows PC.
+2. Double-click **`AlbumTree.bat`**.
+3. A Windows setup dialog opens:
+   - Automatically checks/installs **Node.js 22 LTS** if missing (via `winget`).
+   - Optionally paste your **Google OAuth Client ID & Client Secret** (and optional Gemini API key) right in the dialog — or leave blank to configure inside **Settings** later.
+   - Installs dependencies, builds the app, optionally creates a Desktop shortcut, starts the server, and **opens your browser straight to Google Sign-In** (if Google OAuth keys were provided) or the AlbumTree studio.
+
+### Option B: Developer / CLI Start
 
 **Requirements:** Node.js **22.13+** (Node 24 recommended — uses built-in `node:sqlite`, zero native SQLite compilation).
 

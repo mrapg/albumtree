@@ -1,4 +1,5 @@
 import {
+  getGeminiApiKey,
   getGeminiEmbeddingModel,
   getGeminiVisionModel,
   isGeminiConfigured,
@@ -51,8 +52,8 @@ export function euclideanDistance(a: number[], b: number[]): number {
 }
 
 export async function embedTextWithGemini(text: string): Promise<number[] | null> {
-  if (!isGeminiConfigured() || !text.trim()) return null;
-  const apiKey = process.env.GEMINI_API_KEY!.trim();
+  const apiKey = getGeminiApiKey();
+  if (!apiKey || !text.trim()) return null;
   const model = getGeminiEmbeddingModel();
 
   try {
@@ -82,8 +83,8 @@ export async function analyzeImageWithGemini(params: {
   mimeType: string;
   albumContext?: string;
 }): Promise<GeminiAnalysisResult | null> {
-  if (!isGeminiConfigured()) return null;
-  const apiKey = process.env.GEMINI_API_KEY!.trim();
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) return null;
   const model = getGeminiVisionModel();
 
   const prompt = [

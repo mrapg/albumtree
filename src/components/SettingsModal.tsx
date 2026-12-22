@@ -34,7 +34,44 @@ export function SettingsModal({
 }: SettingsModalProps) {
   const [analyzing, setAnalyzing] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [savingKeys, setSavingKeys] = useState(false);
+  const [clientId, setClientId] = useState("");
+  const [clientSecret, setClientSecret] = useState("");
+  const [geminiKey, setGeminiKey] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+
+  const callbackUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/api/auth/google/callback`
+      : "http://localhost:3000/api/auth/google/callback";
+
+  const handleSaveGoogleKeys = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clientId.trim() || !clientSecret.trim()) {
+      setNotice("Both Google Client ID and Client Secret are required.");
+      return;
+    }
+    setSavingKeys(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          googleClientId: clientId.trim(),
+          googleClientSecret: clientSecret.trim(),
+          geminiApiKey: geminiKey.trim() || undefined,
+        }),
+      });
+      if (!res.ok) {
+        setNotice("Failed to save credentials.");
+        return;
+      }
+      window.location.href = "/api/auth/google";
+    } finally {
+      setSavingKeys(false);
+    }
+  };
 
   const handleDisconnect = async () => {
     if (!confirm("Disconnect Google Photos? Existing metadata stays intact.")) return;
@@ -153,16 +190,47 @@ export function SettingsModal({
                 </a>
               </div>
             ) : (
-              <div className="space-y-2 text-[var(--text-muted)] leading-relaxed">
+              <form onSubmit={handleSaveGoogleKeys} className="space-y-2.5 text-[var(--text-muted)] leading-relaxed">
                 <p className="flex gap-1.5 items-start">
                   <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" />
                   <span>
-                    Add <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> to{" "}
-                    <code>.env.local</code> (see README) to store uploaded media in Google Photos.
-                    Until then, AlbumTree runs cleanly in local mode so you can test every feature.
+                    Paste your Google OAuth Web Client credentials (add redirect URI{" "}
+                    <code className="text-[11px] select-all">{callbackUrl}</code> in Google Cloud Console)
+                    to sign in with Google Photos immediately:
                   </span>
                 </p>
-              </div>
+                <div className="grid grid-cols-1 gap-2">
+                  <input
+                    type="text"
+                    value={clientId}
+                    onChange={(e) => setClientId(e.target.value)}
+                    placeholder="Google Client ID (*.apps.googleusercontent.com)"
+                    className="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                  />
+                  <input
+                    type="password"
+                    value={clientSecret}
+                    onChange={(e) => setClientSecret(e.target.value)}
+                    placeholder="Google Client Secret"
+                    className="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                  />
+                  <input
+                    type="password"
+                    value={geminiKey}
+                    onChange={(e) => setGeminiKey(e.target.value)}
+                    placeholder="Gemini API Key (optional, for AI visual search)"
+                    className="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingKeys}
+                  className="inline-flex items-center gap-2 px-4 h-9 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white font-medium"
+                >
+                  <Cloud className="w-4 h-4" />
+                  {savingKeys ? "Saving…" : "Save & Sign In with Google"}
+                </button>
+              </form>
             )}
           </section>
 

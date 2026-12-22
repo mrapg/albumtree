@@ -1,6 +1,29 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+let runtimeSettingsDb: DatabaseSync | null = null;
+function getRuntimeSetting(key: string): string | null {
+  try {
+    if (!runtimeSettingsDb) {
+      runtimeSettingsDb = new DatabaseSync(getDbPath());
+      runtimeSettingsDb.exec(
+        "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)"
+      );
+    }
+    const row = runtimeSettingsDb
+      .prepare("SELECT value FROM settings WHERE key = ?")
+      .get(key) as { value: string } | undefined;
+    if (!row?.value) return null;
+    if (row.value.startsWith("enc:")) {
+      return decryptSecret(row.value.slice(4));
+    }
+    return row.value;
+  } catch {
+    return null;
+  }
+}
 
 export const GOOGLE_PHOTOS_SCOPES = [
   "openid",
@@ -47,7 +70,15 @@ export function getConfiguredStorageMode(): "auto" | "google-photos" | "local" {
 }
 
 export function isGoogleOAuthConfigured(): boolean {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  return Boolean(getGoogleClientId() && getGoogleClientSecret());
+}
+
+export function getGoogleClientId(): string | null {
+  return process.env.GOOGLE_CLIENT_ID?.trim() || getRuntimeSetting("google_client_id");
+}
+
+export function getGoogleClientSecret(): string | null {
+  return process.env.GOOGLE_CLIENT_SECRET?.trim() || getRuntimeSetting("google_client_secret");
 }
 
 export function getGoogleRedirectUri(): string {
@@ -58,7 +89,11 @@ export function getGoogleRedirectUri(): string {
 }
 
 export function isGeminiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return Boolean(getGeminiApiKey());
+}
+
+export function getGeminiApiKey(): string | null {
+  return process.env.GEMINI_API_KEY?.trim() || getRuntimeSetting("gemini_api_key");
 }
 
 export function getGeminiVisionModel(): string {
