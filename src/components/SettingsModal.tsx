@@ -199,6 +199,39 @@ export function SettingsModal({
                     to sign in with Google Photos immediately:
                   </span>
                 </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-[var(--text)]">
+                    Quick Setup:
+                  </span>
+                  <label className="cursor-pointer px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[11px] font-medium text-[var(--text)]">
+                    Import client_secret.json
+                    <input
+                      type="file"
+                      accept=".json,application/json"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const parsed = JSON.parse(await file.text()) as {
+                            web?: { client_id?: string; client_secret?: string };
+                            installed?: { client_id?: string; client_secret?: string };
+                          };
+                          const creds = parsed.web || parsed.installed;
+                          if (creds?.client_id && creds?.client_secret) {
+                            setClientId(creds.client_id);
+                            setClientSecret(creds.client_secret);
+                            setNotice("Imported Client ID & Secret from JSON! Click Save & Sign In with Google.");
+                          } else {
+                            setNotice("Could not find web.client_id and web.client_secret in that JSON file.");
+                          }
+                        } catch {
+                          setNotice("Invalid JSON file.");
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
                 <div className="grid grid-cols-1 gap-2">
                   <input
                     type="text"

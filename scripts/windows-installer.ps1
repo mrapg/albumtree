@@ -84,6 +84,31 @@ $group.Location = New-Object System.Drawing.Point(22, 112)
 $group.Size = New-Object System.Drawing.Size(500, 200)
 $form.Controls.Add($group)
 
+$btnImportJson = New-Object System.Windows.Forms.Button
+$btnImportJson.Text = "Import JSON"
+$btnImportJson.Location = New-Object System.Drawing.Point(388, 18)
+$btnImportJson.Size = New-Object System.Drawing.Size(96, 25)
+$btnImportJson.Add_Click({
+  $ofd = New-Object System.Windows.Forms.OpenFileDialog
+  $ofd.Filter = "Google OAuth JSON (*.json)|*.json"
+  $ofd.Title = "Select client_secret_*.json downloaded from Google Cloud Console"
+  if ($ofd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+    try {
+      $json = Get-Content $ofd.FileName -Raw | ConvertFrom-Json
+      $creds = if ($json.web) { $json.web } else { $json.installed }
+      if ($creds.client_id -and $creds.client_secret) {
+        $txtClientId.Text = $creds.client_id
+        $txtSecret.Text = $creds.client_secret
+      } else {
+        [System.Windows.Forms.MessageBox]::Show("Could not find client_id / client_secret in that file.", "Invalid JSON") | Out-Null
+      }
+    } catch {
+      [System.Windows.Forms.MessageBox]::Show("Failed to parse JSON file.", "Error") | Out-Null
+    }
+  }
+})
+$group.Controls.Add($btnImportJson)
+
 $lblId = New-Object System.Windows.Forms.Label
 $lblId.Text = "Google OAuth Client ID:"
 $lblId.Location = New-Object System.Drawing.Point(14, 28)

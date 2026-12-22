@@ -13,6 +13,7 @@ interface ShareModalProps {
 export function ShareModal({ album, onClose, onUpdated }: ShareModalProps) {
   const [isPublic, setIsPublic] = useState(album.isPublic);
   const [allowDownload, setAllowDownload] = useState(album.shareAllowDownload);
+  const [allowUpload, setAllowUpload] = useState(album.shareAllowUpload);
   const [passcode, setPasscode] = useState("");
   const [clearPasscode, setClearPasscode] = useState(false);
   const [expiresAt, setExpiresAt] = useState(
@@ -34,6 +35,7 @@ export function ShareModal({ album, onClose, onUpdated }: ShareModalProps) {
       const payload: Record<string, unknown> = {
         isPublic,
         shareAllowDownload: allowDownload,
+        shareAllowUpload: allowUpload,
         shareExpiresAt: expiresAt ? `${expiresAt}T23:59:59.999Z` : null,
       };
       if (clearPasscode) payload.sharePasscode = null;
@@ -181,6 +183,16 @@ export function ShareModal({ album, onClose, onUpdated }: ShareModalProps) {
               className="accent-[var(--accent)]"
             />
             Allow guests to download original full-resolution photos
+          </label>
+
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={allowUpload}
+              onChange={(e) => setAllowUpload(e.target.checked)}
+              className="accent-[var(--accent)]"
+            />
+            Allow guests / photographers to upload photos into this event&apos;s folders
           </label>
 
           {message && (

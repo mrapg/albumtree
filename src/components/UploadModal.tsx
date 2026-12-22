@@ -8,6 +8,7 @@ interface UploadModalProps {
   albums: AlbumWithStats[];
   defaultAlbumId: string | null;
   status: ConnectionStatus | null;
+  uploadEndpoint?: string;
   onClose: () => void;
   onUploaded: (albumId: string) => void;
 }
@@ -16,6 +17,7 @@ export function UploadModal({
   albums,
   defaultAlbumId,
   status,
+  uploadEndpoint = "/api/media/upload",
   onClose,
   onUploaded,
 }: UploadModalProps) {
@@ -68,7 +70,7 @@ export function UploadModal({
         fd.append("autoAi", String(autoAi));
         for (const f of chunk) fd.append("files", f);
 
-        const res = await fetch("/api/media/upload", {
+        const res = await fetch(uploadEndpoint, {
           method: "POST",
           body: fd,
         });

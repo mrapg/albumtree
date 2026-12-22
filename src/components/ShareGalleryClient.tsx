@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronRight, Folder, Lock, Menu, Star, X } from "lucide-react";
+import { ChevronRight, Folder, Lock, Menu, Star, Upload, X } from "lucide-react";
 import clsx from "clsx";
 import type {
   AlbumTreeNode,
@@ -13,6 +13,7 @@ import { FolderTree } from "./FolderTree";
 import { DEFAULT_FILTERS, FilterState, SearchBar } from "./SearchBar";
 import { Lightbox } from "./Lightbox";
 import { SelfieSearchModal } from "./SelfieSearchModal";
+import { UploadModal } from "./UploadModal";
 
 const EMPTY_FACETS: SearchFacets = {
   tags: [],
@@ -44,6 +45,8 @@ export function ShareGalleryClient({ token }: { token: string }) {
   const [rootAlbumId, setRootAlbumId] = useState<string | null>(null);
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
   const [allowDownload, setAllowDownload] = useState(false);
+  const [allowUpload, setAllowUpload] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [tree, setTree] = useState<AlbumTreeNode[]>([]);
   const [flatAlbums, setFlatAlbums] = useState<AlbumWithStats[]>([]);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -61,6 +64,7 @@ export function ShareGalleryClient({ token }: { token: string }) {
       error?: string;
       locked?: boolean;
       allowDownload?: boolean;
+      allowUpload?: boolean;
       rootAlbumId?: string;
       tree?: AlbumTreeNode[];
       flat?: AlbumWithStats[];
@@ -79,6 +83,7 @@ export function ShareGalleryClient({ token }: { token: string }) {
     }
     setLocked(false);
     setAllowDownload(Boolean(data.allowDownload));
+    setAllowUpload(Boolean(data.allowUpload));
     setRootAlbumId(data.rootAlbumId || null);
     setSelectedAlbumId((prev) => prev || data.rootAlbumId || null);
     setTree(data.tree || []);
@@ -256,32 +261,45 @@ export function ShareGalleryClient({ token }: { token: string }) {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 h-15 px-4 lg:px-6 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-[var(--surface-muted)]"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+        <header className="sticky top-0 z-20 h-15 px-4 lg:px-6 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-[var(--surface-muted)]"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
-          <nav className="flex items-center gap-1 text-sm min-w-0 overflow-x-auto">
-            {activeAlbum?.path.map((seg, i, arr) => (
-              <React.Fragment key={seg.id}>
-                {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />}
-                <button
-                  type="button"
-                  onClick={() => setSelectedAlbumId(seg.id)}
-                  className={clsx(
-                    "truncate max-w-[180px] hover:text-[var(--accent)]",
-                    i === arr.length - 1 ? "font-semibold" : "text-[var(--text-muted)]"
-                  )}
-                >
-                  {seg.name}
-                </button>
-              </React.Fragment>
-            ))}
-          </nav>
+            <nav className="flex items-center gap-1 text-sm min-w-0 overflow-x-auto">
+              {activeAlbum?.path.map((seg, i, arr) => (
+                <React.Fragment key={seg.id}>
+                  {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAlbumId(seg.id)}
+                    className={clsx(
+                      "truncate max-w-[180px] hover:text-[var(--accent)]",
+                      i === arr.length - 1 ? "font-semibold" : "text-[var(--text-muted)]"
+                    )}
+                  >
+                    {seg.name}
+                  </button>
+                </React.Fragment>
+              ))}
+            </nav>
+          </div>
+
+          {allowUpload && (
+            <button
+              type="button"
+              onClick={() => setUploadOpen(true)}
+              className="h-9 px-3.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Contribute Photos</span>
+            </button>
+          )}
         </header>
 
         <main className="flex-1 px-4 lg:px-6 py-5 max-w-[1500px] w-full mx-auto space-y-6">
@@ -411,6 +429,21 @@ export function ShareGalleryClient({ token }: { token: string }) {
           people={facets.people}
           onClose={() => setSelfieOpen(false)}
           onSelectPerson={(personId) => setFilters((f) => ({ ...f, personId }))}
+        />
+      )}
+
+      {uploadOpen && allowUpload && (
+        <UploadModal
+          albums={flatAlbums}
+          defaultAlbumId={selectedAlbumId || rootAlbumId}
+          status={null}
+          uploadEndpoint={`/api/share/${token}/upload`}
+          onClose={() => setUploadOpen(false)}
+          onUploaded={async (targetAlbumId) => {
+            setSelectedAlbumId(targetAlbumId);
+            await loadShareMeta();
+            await loadMedia();
+          }}
         />
       )}
     </div>

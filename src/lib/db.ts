@@ -53,6 +53,7 @@ function initSchema(db: DatabaseSync): void {
       share_token TEXT UNIQUE,
       is_public INTEGER NOT NULL DEFAULT 0,
       share_allow_download INTEGER NOT NULL DEFAULT 1,
+      share_allow_upload INTEGER NOT NULL DEFAULT 0,
       share_passcode_hash TEXT,
       share_expires_at TEXT,
       sort_order INTEGER NOT NULL DEFAULT 0,
@@ -152,6 +153,13 @@ function initSchema(db: DatabaseSync): void {
     CREATE INDEX IF NOT EXISTS idx_faces_media ON face_detections(media_id);
     CREATE INDEX IF NOT EXISTS idx_faces_person ON face_detections(person_id);
   `);
+
+  // Safe schema migrations for existing SQLite databases
+  try {
+    db.exec("ALTER TABLE albums ADD COLUMN share_allow_upload INTEGER NOT NULL DEFAULT 0;");
+  } catch {
+    // Column already exists
+  }
 
   // Attempt FTS5 virtual table for fast full-text event search.
   // If a Node build lacks FTS5, search cleanly falls back to tokenized LIKE.

@@ -15,6 +15,7 @@ interface RawAlbumRow {
   share_token: string | null;
   is_public: number;
   share_allow_download: number;
+  share_allow_upload: number;
   share_passcode_hash: string | null;
   share_expires_at: string | null;
   sort_order: number;
@@ -35,6 +36,7 @@ function mapAlbum(row: RawAlbumRow): AlbumRecord {
     shareToken: row.share_token,
     isPublic: Boolean(row.is_public),
     shareAllowDownload: Boolean(row.share_allow_download),
+    shareAllowUpload: Boolean(row.share_allow_upload),
     hasPasscode: Boolean(row.share_passcode_hash),
     shareExpiresAt: row.share_expires_at,
     sortOrder: row.sort_order ?? 0,
@@ -256,6 +258,7 @@ export function updateAlbum(
     coverMediaId?: string | null;
     isPublic?: boolean;
     shareAllowDownload?: boolean;
+    shareAllowUpload?: boolean;
     sharePasscode?: string | null;
     shareExpiresAt?: string | null;
     regenerateShareToken?: boolean;
@@ -299,6 +302,12 @@ export function updateAlbum(
         ? 1
         : 0
       : existing.share_allow_download;
+  const nextAllowUpload =
+    patch.shareAllowUpload !== undefined
+      ? patch.shareAllowUpload
+        ? 1
+        : 0
+      : existing.share_allow_upload ?? 0;
   const nextExpiresAt =
     patch.shareExpiresAt !== undefined ? patch.shareExpiresAt : existing.share_expires_at;
 
@@ -327,6 +336,7 @@ export function updateAlbum(
       share_token = ?,
       is_public = ?,
       share_allow_download = ?,
+      share_allow_upload = ?,
       share_passcode_hash = ?,
       share_expires_at = ?,
       updated_at = ?
@@ -341,6 +351,7 @@ export function updateAlbum(
     nextShareToken,
     nextIsPublic,
     nextAllowDownload,
+    nextAllowUpload,
     nextPasscodeHash,
     nextExpiresAt,
     now,

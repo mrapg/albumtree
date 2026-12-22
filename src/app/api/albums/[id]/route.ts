@@ -19,6 +19,7 @@ const updateSchema = z.object({
   coverMediaId: z.string().nullable().optional(),
   isPublic: z.boolean().optional(),
   shareAllowDownload: z.boolean().optional(),
+  shareAllowUpload: z.boolean().optional(),
   sharePasscode: z.string().nullable().optional(),
   shareExpiresAt: z.string().nullable().optional(),
   regenerateShareToken: z.boolean().optional(),

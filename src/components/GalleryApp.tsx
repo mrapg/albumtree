@@ -74,6 +74,7 @@ export function GalleryApp() {
   const [ownerLocked, setOwnerLocked] = useState(false);
   const [ownerPassword, setOwnerPassword] = useState("");
   const [ownerError, setOwnerError] = useState<string | null>(null);
+  const [guestCodeInput, setGuestCodeInput] = useState("");
 
   // Selection mode for bulk actions
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -310,51 +311,106 @@ export function GalleryApp() {
   if (ownerLocked) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 bg-[var(--bg)]">
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setOwnerError(null);
-            const res = await fetch("/api/auth/owner", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "login", password: ownerPassword }),
-            });
-            if (!res.ok) {
-              setOwnerError("Incorrect password");
-              return;
-            }
-            setOwnerPassword("");
-            setOwnerLocked(false);
-            await loadMeta();
-            await loadMedia();
-          }}
-          className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 shadow-sm"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center font-serif text-lg">
-              A
-            </span>
-            <div>
-              <h1 className="font-serif text-xl leading-tight">AlbumTree Studio</h1>
-              <p className="text-[11px] text-[var(--text-muted)]">Owner login required</p>
+        <div className="w-full max-w-md space-y-4">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center font-serif text-lg">
+                A
+              </span>
+              <div>
+                <h1 className="font-serif text-2xl leading-tight">AlbumTree</h1>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Nested Google Photos Albums &amp; Event Search
+                </p>
+              </div>
             </div>
+
+            {/* Guest share link / code jump */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const raw = guestCodeInput.trim();
+                if (!raw) return;
+                const match = raw.match(/\/s\/([A-Za-z0-9_-]+)/);
+                const token = match ? match[1] : raw;
+                window.location.href = `/s/${encodeURIComponent(token)}`;
+              }}
+              className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)] space-y-2"
+            >
+              <div className="text-xs font-medium">Visiting an Event Album?</div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={guestCodeInput}
+                  onChange={(e) => setGuestCodeInput(e.target.value)}
+                  placeholder="Paste share link or code..."
+                  className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs"
+                />
+                <button
+                  type="submit"
+                  className="h-9 px-3.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium shrink-0"
+                >
+                  Open Event
+                </button>
+              </div>
+            </form>
+
+            {/* Owner sign-in */}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setOwnerError(null);
+                const res = await fetch("/api/auth/owner", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "login", password: ownerPassword }),
+                });
+                if (!res.ok) {
+                  setOwnerError("Incorrect password");
+                  return;
+                }
+                setOwnerPassword("");
+                setOwnerLocked(false);
+                await loadMeta();
+                await loadMedia();
+              }}
+              className="space-y-2.5 pt-2 border-t border-[var(--border)]"
+            >
+              <div className="text-xs font-medium text-[var(--text-muted)]">
+                Studio Owner Sign-In
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={ownerPassword}
+                  onChange={(e) => setOwnerPassword(e.target.value)}
+                  placeholder="Owner password"
+                  className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="h-9 px-3.5 rounded-lg border border-[var(--border)] hover:bg-[var(--surface-muted)] text-xs font-medium shrink-0"
+                >
+                  Sign In
+                </button>
+              </div>
+              {ownerError && <p className="text-xs text-red-600">{ownerError}</p>}
+            </form>
           </div>
-          <input
-            type="password"
-            value={ownerPassword}
-            onChange={(e) => setOwnerPassword(e.target.value)}
-            placeholder="Enter OWNER_PASSWORD"
-            className="w-full h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm"
-            required
-          />
-          {ownerError && <p className="text-xs text-red-600">{ownerError}</p>}
-          <button
-            type="submit"
-            className="w-full h-10 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium"
-          >
-            Sign In
-          </button>
-        </form>
+
+          <p className="text-center text-[11px] text-[var(--text-muted)]">
+            Want your own private AlbumTree?{" "}
+            <a
+              href="https://github.com/mrapg/albumtree"
+              target="_blank"
+              rel="noreferrer"
+              className="underline hover:text-[var(--text)]"
+            >
+              Download for Windows or Deploy on GitHub
+            </a>
+          </p>
+        </div>
       </div>
     );
   }

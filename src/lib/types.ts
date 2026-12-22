@@ -13,6 +13,7 @@ export interface AlbumRecord {
   shareToken: string | null;
   isPublic: boolean;
   shareAllowDownload: boolean;
+  shareAllowUpload: boolean;
   hasPasscode: boolean;
   shareExpiresAt: string | null;
   sortOrder: number;

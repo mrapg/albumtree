@@ -38,6 +38,7 @@ export async function GET(
   return NextResponse.json({
     locked: false,
     allowDownload: Boolean(album.share_allow_download),
+    allowUpload: Boolean(album.share_allow_upload),
     rootAlbumId: album.id,
     tree,
     flat,
