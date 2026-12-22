@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --surface-muted: #f2f0ec;
+  --border: #e5e1d8;
+  --text: #1c1917;
+  --text-muted: #6c655c;
+  --accent: #0f766e;
+  --accent-hover: #0d625b;
+  --accent-soft: #e6f4f2;
+  --danger: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root.auto-dark {
+    --bg: #0f1113;
+    --surface: #171a1e;
+    --surface-muted: #20242a;
+    --border: #2a2f37;
+    --text: #f3f2ee;
+    --text-muted: #9da3ad;
+    --accent: #2dd4bf;
+    --accent-hover: #14b8a6;
+    --accent-soft: #132e2b;
+  }
+}
+
+:root.dark {
+  --bg: #0f1113;
+  --surface: #171a1e;
+  --surface-muted: #20242a;
+  --border: #2a2f37;
+  --text: #f3f2ee;
+  --text-muted: #9da3ad;
+  --accent: #2dd4bf;
+  --accent-hover: #14b8a6;
+  --accent-soft: #132e2b;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+.masonry-grid {
+  column-gap: 14px;
+}
+
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: 14px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 32%, transparent);
+  border-radius: 999px;
+}
